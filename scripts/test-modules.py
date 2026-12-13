@@ -29,6 +29,38 @@ def rewrite(module, url, body):
     return body
 
 
+class AppStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.module = (ROOT / "modules/app-store-apns.sgmodule").read_text()
+        rules, mitm = self.module.split("[Rule]")[1].split("[MITM]")
+        self.rules = [line for line in rules.splitlines() if line and not line.startswith("#")]
+        self.exclusions = set(mitm.split("hostname = %INSERT% ")[1].strip().split(", "))
+
+    def test_store_and_authentication_use_direct(self):
+        for host in ("itunes.apple.com", "apps.apple.com", "mzstatic.com", "appattest.apple.com"):
+            self.assertIn(f"DOMAIN-SUFFIX,{host},DIRECT,extended-matching", self.rules)
+        for host in ("account.apple.com", "appleid.cdn-apple.com", "idmsa.apple.com", "gsa.apple.com"):
+            self.assertIn(f"DOMAIN,{host},DIRECT,extended-matching", self.rules)
+
+    def test_apple_tls_exclusions(self):
+        for line in self.rules:
+            if line.startswith("DOMAIN"):
+                kind, host, *_ = line.split(",")
+                self.assertIn("-" + host, self.exclusions)
+                if kind == "DOMAIN-SUFFIX":
+                    self.assertIn("-*." + host, self.exclusions)
+
+    def test_push_fallback_does_not_capture_https(self):
+        self.assertIn("#!arguments=apns:Auto Select\n", self.module)
+        for host in ("push.apple.com", "push-apple.com.akadns.net"):
+            self.assertIn("DOMAIN-SUFFIX," + host + ",{{{apns}}},extended-matching", self.rules)
+        fallbacks = [line for line in self.rules if "IP-CIDR" in line]
+        self.assertEqual(len(set(fallbacks)), 9)
+        for line in fallbacks:
+            self.assertTrue(line.startswith("AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR"), line)
+            self.assertTrue(line.endswith(",no-resolve)),{{{apns}}}"), line)
+
+
 class ModuleTests(unittest.TestCase):
     def test_removed_amap_script_is_not_referenced(self):
         self.assertNotIn(

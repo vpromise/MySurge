@@ -159,10 +159,14 @@ while IFS= read -r runtime_url; do
   [[ -z "$runtime_url" ]] && continue
   runtime_url_count=$((runtime_url_count + 1))
   runtime_file="$ci_tmp/runtime-$runtime_url_count"
+  runtime_timeout=30
+  if [[ "$runtime_url" == *.list ]]; then
+    runtime_timeout=120
+  fi
 
   if ! curl --globoff -L --fail --silent --show-error \
     --retry 2 \
-    --max-time 30 \
+    --compressed --max-time "$runtime_timeout" \
     --user-agent 'Surge iOS/6.0' \
     --output "$runtime_file" \
     "$runtime_url"; then

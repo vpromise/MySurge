@@ -1,0 +1,49 @@
+#!name=App Store 直连 · Apple 推送代理
+#!category=vpromise
+#!desc=iOS 商店下载、更新和 Apple 账户认证直连，推送走指定策略。先停用旧模块，启用后重新连接 Surge。
+#!system=ios
+#!author=MySurge
+#!homepage=https://github.com/vpromise/MySurge
+#!arguments=apns:Auto Select
+#!arguments-desc=填写当前配置中已有的推送策略或策略组名称，不加引号。默认 Auto Select。
+
+# https://support.apple.com/101555
+# https://support.apple.com/102266
+# https://manual.nssurge.com/profile/general.html#include-apns
+[General]
+include-all-networks = true
+include-apns = true
+
+[Rule]
+# Match the requested hostname, TLS SNI or HTTP Host, including APNs on 443.
+DOMAIN-SUFFIX,push.apple.com,{{{apns}}},extended-matching
+DOMAIN-SUFFIX,push-apple.com.akadns.net,{{{apns}}},extended-matching
+
+# Store content, purchases and downloads.
+DOMAIN-SUFFIX,itunes.apple.com,DIRECT,extended-matching
+DOMAIN-SUFFIX,itunes.com,DIRECT,extended-matching
+DOMAIN-SUFFIX,apps.apple.com,DIRECT,extended-matching
+DOMAIN-SUFFIX,mzstatic.com,DIRECT,extended-matching
+DOMAIN-SUFFIX,appstore.com,DIRECT,extended-matching
+
+# Apple Account authentication and app verification.
+DOMAIN,account.apple.com,DIRECT,extended-matching
+DOMAIN,appleid.cdn-apple.com,DIRECT,extended-matching
+DOMAIN,idmsa.apple.com,DIRECT,extended-matching
+DOMAIN,gsa.apple.com,DIRECT,extended-matching
+DOMAIN-SUFFIX,appattest.apple.com,DIRECT,extended-matching
+
+# An IP alone cannot distinguish APNs from other HTTPS traffic on 443.
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR,17.249.0.0/16,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR,17.252.0.0/16,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR,17.57.144.0/22,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR,17.188.128.0/18,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR,17.188.20.0/23,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR6,2620:149:a44::/48,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR6,2403:300:a42::/48,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR6,2403:300:a51::/48,no-resolve)),{{{apns}}}
+AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR6,2a01:b740:a42::/48,no-resolve)),{{{apns}}}
+
+[MITM]
+# Exclusions must precede any wildcard in the base profile.
+hostname = %INSERT% -push.apple.com, -*.push.apple.com, -push-apple.com.akadns.net, -*.push-apple.com.akadns.net, -itunes.apple.com, -*.itunes.apple.com, -itunes.com, -*.itunes.com, -apps.apple.com, -*.apps.apple.com, -mzstatic.com, -*.mzstatic.com, -appstore.com, -*.appstore.com, -account.apple.com, -appleid.cdn-apple.com, -idmsa.apple.com, -gsa.apple.com, -appattest.apple.com, -*.appattest.apple.com

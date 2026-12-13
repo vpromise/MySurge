@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "title": "MySurge App 净化模块",
-  "updated": "2026-11-03",
+  "updated": "2026-12-13",
   "modules": [
     {
       "id": "weibo",
@@ -384,6 +384,18 @@
         "vvebo"
       ],
       "note": "原微博国际版；移除开屏、时间线、发现页及评论区广告，不与官方微博净化或 Vvebo 修复同时启用。"
+    },
+    {
+      "id": "app-store-apns",
+      "name": "App Store 直连 · Apple 推送代理",
+      "emoji": "🔔",
+      "category": "enhancement",
+      "source": "MySurge",
+      "url": "https://raw.githubusercontent.com/vpromise/MySurge/main/modules/app-store-apns.sgmodule",
+      "localPath": "modules/app-store-apns.sgmodule",
+      "order": 30,
+      "conflicts": [],
+      "note": "仅限 iOS。停用旧模块，确认 apns 参数对应已有策略组（默认 Auto Select），启用后重新连接 Surge。"
     }
   ]
 }

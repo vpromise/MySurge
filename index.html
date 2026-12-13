@@ -220,7 +220,8 @@
     {"id":"vvebo","name":"Vvebo 时间线修复","emoji":"🕊️","category":"enhancement","source":"QingRex","url":"https://raw.githubusercontent.com/vpromise/MySurge/main/modules/vvebo.sgmodule","order":26},
     {"id":"startup-supplement","name":"开屏及 URL 补漏","emoji":"🚫","category":"generic","source":"Yfamilys","url":"https://raw.githubusercontent.com/vpromise/MySurge/main/modules/startup-supplement.sgmodule","order":27},
     {"id":"advertising-lite","name":"广告规则拦截","emoji":"🛡️","category":"generic","source":"MySurge / Yfamilys","url":"https://raw.githubusercontent.com/vpromise/MySurge/main/modules/advertising-lite.sgmodule","order":28},
-    {"id":"weibo-intl","name":"微博轻享版（国际版）净化","emoji":"🌍","category":"app","source":"QingRex / 可莉","url":"https://raw.githubusercontent.com/vpromise/MySurge/main/modules/weibo-intl.sgmodule","order":29}
+    {"id":"weibo-intl","name":"微博轻享版（国际版）净化","emoji":"🌍","category":"app","source":"QingRex / 可莉","url":"https://raw.githubusercontent.com/vpromise/MySurge/main/modules/weibo-intl.sgmodule","order":29},
+    {"id":"app-store-apns","name":"App Store 直连 · Apple 推送代理","emoji":"🔔","category":"enhancement","source":"MySurge","url":"https://raw.githubusercontent.com/vpromise/MySurge/main/modules/app-store-apns.sgmodule","order":30}
   ]
   </script>
 
@@ -241,6 +242,7 @@
         .filter(module => filter === "all" || module.category === filter)
         .forEach(module => {
           const card = document.createElement("article");
+          card.id = module.id;
           const installUrl = "surge:///install-module?url=" + encodeURIComponent(module.url);
 
           card.innerHTML = `

@@ -48,12 +48,17 @@ while IFS=$'\t' read -r module_id module_url local_path; do
   fi
 
   check_file="$validation_tmp/check-$module_id.conf"
-  sed '/^#!/d' "$module_file" > "$check_file"
+  if [[ "$module_id" == app-store-apns ]]; then
+    # Standalone profiles have no module parameter expansion or user policies.
+    print '[Proxy Group]\nAuto Select = select, DIRECT' > "$check_file"
+    sed '/^#!/d; s/{{{apns}}}/Auto Select/g' "$module_file" >> "$check_file"
+  else
+    sed '/^#!/d' "$module_file" > "$check_file"
+  fi
+  cat "$check_file" >> "$combined_file"
+  print >> "$combined_file"
   print '\n[Rule]\nFINAL,DIRECT' >> "$check_file"
   "$surge_cli" --check "$check_file" >/dev/null
-
-  sed '/^#!/d' "$module_file" >> "$combined_file"
-  print >> "$combined_file"
 
   module_sha=$(shasum -a 256 "$module_file" | awk '{print $1}')
   module_bytes=$(wc -c < "$module_file" | tr -d ' ')
@@ -104,7 +109,7 @@ print '\n[Rule]\nFINAL,DIRECT' >> "$combined_file"
 
 rule_meta=$(curl -L --fail --silent --show-error \
   --user-agent 'Surge iOS/6.0' \
-  --max-time 30 \
+  --compressed --max-time 120 --retry 2 \
   --output "$validation_tmp/AdvertisingLite.list" \
   --write-out '%{http_code} %{content_type}' \
   'https://yfamilys.com/rule/AdvertisingLite.list')

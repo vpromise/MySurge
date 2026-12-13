@@ -10,7 +10,19 @@
 2. 按需安装 App 专用模块，通用补漏最后启用。
 3. 模块统一显示在 Surge 的 `vpromise` 分类中。
 
-当前共 29 个模块，完整清单见 [`manifest.json`](manifest.json)。
+当前共 30 个模块，完整清单见 [`manifest.json`](manifest.json)。
+
+### App Store 直连 · Apple 推送代理
+
+1. 在 Surge iOS 停用旧的本地同名模块，打开[安装页的第 30 项](https://vpromise.github.io/MySurge/#app-store-apns)，点「安装到 Surge」。也可以复制[在线模块地址](https://raw.githubusercontent.com/vpromise/MySurge/main/modules/app-store-apns.sgmodule)从 URL 安装。
+2. 确认模块参数 `apns` 对应主配置中已有的策略或策略组，默认是 `Auto Select`。名称不同时直接改参数，不加引号。启用后重新连接 Surge。
+3. 分别试一次首次获取免费 App、更新已有 App 和锁屏接收推送。若下载仍失败，在 Surge 最近请求中查看失败时的域名、端口、命中策略和错误信息。排查时可停用模块并重新连接作对照。
+
+模块会开启 [`include-all-networks` 和 `include-apns`](https://manual.nssurge.com/profile/general.html#include-apns)。[商店内容、Apple 账户认证和 App Attest](https://support.apple.com/101555) 走直连，其他服务访问这些认证域名也会直连。匹配到的商店、认证与推送域名均排除 MITM。
+
+[推送](https://support.apple.com/102266)按域名匹配，包含可通过 TLS SNI 识别的 443 回退连接。仅凭 IP 判断时，代理规则限于 Apple 列出的网段和 TCP 5223。无法识别域名的 443 流量由后续规则处理。
+
+### 其他模块说明
 
 微博国际版现名「微博轻享版」，使用独立的 `weibo-intl` 模块；不要与官方微博净化或 Vvebo 修复同时启用。当前引用 QingRex 的[轻享版模块](https://github.com/QingRex/LoonKissSurge/blob/main/Surge/微博轻享版去广告.sgmodule)，上游标注日期为 2025-07-09，覆盖 `weibointl.api.weibo.cn`、`api.weibo.cn`、`bootpreload.uve.weibo.com`，处理开屏、时间线、发现页和评论区广告。上游未声明具体 App 版本上限，尚未在真机验证最新版本。
 
