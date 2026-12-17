@@ -16,6 +16,7 @@ include-apns = true
 
 [Rule]
 # Match the requested hostname, TLS SNI or HTTP Host, including APNs on 443.
+DOMAIN,init-p01md.apple.com,{{{apns}}},extended-matching
 DOMAIN-SUFFIX,push.apple.com,{{{apns}}},extended-matching
 DOMAIN-SUFFIX,push-apple.com.akadns.net,{{{apns}}},extended-matching
 
@@ -46,4 +47,4 @@ AND,((DEST-PORT,5223),(PROTOCOL,TCP),(IP-CIDR6,2a01:b740:a42::/48,no-resolve)),{
 
 [MITM]
 # Exclusions must precede any wildcard in the base profile.
-hostname = %INSERT% -push.apple.com, -*.push.apple.com, -push-apple.com.akadns.net, -*.push-apple.com.akadns.net, -itunes.apple.com, -*.itunes.apple.com, -itunes.com, -*.itunes.com, -apps.apple.com, -*.apps.apple.com, -mzstatic.com, -*.mzstatic.com, -appstore.com, -*.appstore.com, -account.apple.com, -appleid.cdn-apple.com, -idmsa.apple.com, -gsa.apple.com, -appattest.apple.com, -*.appattest.apple.com
+hostname = %INSERT% -init-p01md.apple.com, -push.apple.com, -*.push.apple.com, -push-apple.com.akadns.net, -*.push-apple.com.akadns.net, -itunes.apple.com, -*.itunes.apple.com, -itunes.com, -*.itunes.com, -apps.apple.com, -*.apps.apple.com, -mzstatic.com, -*.mzstatic.com, -appstore.com, -*.appstore.com, -account.apple.com, -appleid.cdn-apple.com, -idmsa.apple.com, -gsa.apple.com, -appattest.apple.com, -*.appattest.apple.com
